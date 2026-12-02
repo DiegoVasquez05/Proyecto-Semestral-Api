@@ -157,3 +157,12 @@ test('PATCH /api/componentes/:id rechaza estados inválidos', async () => {
   const respuesta = await request(app).patch('/api/componentes/1').send({ estado: 'Roto' });
   assert.equal(respuesta.status, 400);
 });
+
+test('GET /panel muestra las tablas sin las contraseñas', async () => {
+  const respuesta = await request(app).get('/panel');
+  assert.equal(respuesta.status, 200);
+  assert.match(respuesta.headers['content-type'], /text\/html/);
+  assert.match(respuesta.text, /inspector@cmc360\.cl/);
+  assert.match(respuesta.text, /Catálogo de componentes/);
+  assert.doesNotMatch(respuesta.text, /contrasena_hash/);
+});
