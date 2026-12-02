@@ -108,6 +108,8 @@ Backend propio hecho con **Node.js + Express + PostgreSQL**, desplegado en Rende
 | PATCH | `/componentes/{id}` | Cambia el estado de un componente |
 | GET | `/catalogo/componentes` | Catálogo de componentes disponibles |
 
+Además, la página **[/panel](https://rack-pro-api.onrender.com/panel)** muestra en el navegador el contenido de las 4 tablas de PostgreSQL (solo lectura y sin las contraseñas).
+
 Todas las respuestas de error tienen la forma `{ "mensaje": "..." }`. Un levantamiento aprobado queda bloqueado: editarlo, eliminarlo o cambiar sus componentes responde `409`.
 
 Ejemplo de petición:
