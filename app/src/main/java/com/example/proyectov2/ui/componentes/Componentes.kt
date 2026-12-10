@@ -2,6 +2,8 @@ package com.example.proyectov2.ui.componentes
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,7 +11,10 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +22,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -34,10 +40,15 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -47,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.proyectov2.R
 import com.example.proyectov2.camara.FotoGuardada
 import com.example.proyectov2.model.Estados
 import com.example.proyectov2.navegacion.Rutas
@@ -60,32 +72,38 @@ import com.example.proyectov2.ui.theme.RojoTexto
 import com.example.proyectov2.ui.theme.TextoPrincipal
 import com.example.proyectov2.ui.theme.TextoSecundario
 import com.example.proyectov2.ui.theme.VerdeAzulado
+import com.example.proyectov2.ui.theme.VerdeClaro
 import com.example.proyectov2.ui.theme.VerdeFondo
 import com.example.proyectov2.ui.theme.VerdeTexto
 
 @Composable
 fun Encabezado(subtitulo: String, titulo: String, onVolver: (() -> Unit)? = null) {
+    val formaInferior = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(AzulPetroleo)
+            .shadow(elevation = 6.dp, shape = formaInferior)
+            .background(Brush.horizontalGradient(listOf(AzulPetroleo, VerdeAzulado)))
             .statusBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 20.dp)
     ) {
-        Text(text = subtitulo, color = Blanco.copy(alpha = 0.8f), fontSize = 12.sp)
-        Spacer(modifier = Modifier.height(4.dp))
+        Text(text = subtitulo, color = Blanco.copy(alpha = 0.8f), fontSize = 12.sp, letterSpacing = 0.5.sp)
+        Spacer(modifier = Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onVolver != null) {
-                Text(
-                    text = "‹",
-                    color = Blanco,
-                    fontSize = 26.sp,
+                Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(Blanco.copy(alpha = 0.18f))
                         .clickable { onVolver() }
-                        .padding(end = 10.dp)
-                )
+                ) {
+                    Text(text = "‹", color = Blanco, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(modifier = Modifier.width(12.dp))
             }
-            Text(text = titulo, color = Blanco, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(text = titulo, color = Blanco, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -110,7 +128,7 @@ fun CampoFormulario(
             singleLine = true,
             enabled = habilitado,
             isError = error != null,
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(12.dp),
             visualTransformation = if (esContrasena) PasswordVisualTransformation() else VisualTransformation.None,
             keyboardOptions = KeyboardOptions(
                 keyboardType = if (esContrasena) KeyboardType.Password else tipoTeclado
@@ -147,16 +165,28 @@ fun BotonPrincipal(
     modifier: Modifier = Modifier,
     habilitado: Boolean = true
 ) {
+    val fuenteInteraccion = remember { MutableInteractionSource() }
+    val presionado by fuenteInteraccion.collectIsPressedAsState()
+    val escala by animateFloatAsState(
+        targetValue = if (presionado) 0.97f else 1f,
+        label = "escalaBoton"
+    )
     Button(
         onClick = onClick,
         enabled = habilitado,
-        shape = RoundedCornerShape(8.dp),
+        interactionSource = fuenteInteraccion,
+        shape = RoundedCornerShape(14.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp, pressedElevation = 1.dp),
         colors = ButtonDefaults.buttonColors(containerColor = VerdeAzulado),
         modifier = modifier
             .fillMaxWidth()
-            .height(50.dp)
+            .height(52.dp)
+            .graphicsLayer {
+                scaleX = escala
+                scaleY = escala
+            }
     ) {
-        Text(text = texto, fontWeight = FontWeight.Bold)
+        Text(text = texto, fontWeight = FontWeight.Bold, fontSize = 15.sp)
     }
 }
 
@@ -170,14 +200,14 @@ fun BotonSecundario(
     OutlinedButton(
         onClick = onClick,
         enabled = habilitado,
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, if (habilitado) VerdeAzulado else BordeGris),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.5.dp, if (habilitado) VerdeAzulado else BordeGris),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = VerdeAzulado, containerColor = Blanco),
         modifier = modifier
             .fillMaxWidth()
-            .height(50.dp)
+            .height(52.dp)
     ) {
-        Text(text = texto, fontWeight = FontWeight.Bold)
+        Text(text = texto, fontWeight = FontWeight.Bold, fontSize = 15.sp)
     }
 }
 
@@ -198,10 +228,10 @@ fun SelectorRol(rolSeleccionado: String, onRolCambia: (String) -> Unit, roles: L
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .weight(1f)
-                    .height(46.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(colorFondo)
-                    .border(1.dp, VerdeAzulado, RoundedCornerShape(8.dp))
+                    .border(1.dp, VerdeAzulado, RoundedCornerShape(12.dp))
                     .clickable { onRolCambia(rol) }
             ) {
                 Text(text = rol, color = colorTexto, fontWeight = FontWeight.Bold)
@@ -220,27 +250,39 @@ fun EtiquetaEstado(estado: String) {
     val colorFondo by animateColorAsState(colorFondoDestino, label = "colorFondoEstado")
     val colorTexto by animateColorAsState(colorTextoDestino, label = "colorTextoEstado")
 
-    Text(
-        text = estado,
-        color = colorTexto,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(colorFondo)
-            .padding(horizontal = 10.dp, vertical = 3.dp)
-    )
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(colorTexto)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = estado,
+            color = colorTexto,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold
+        )
+    }
 }
 
 @Composable
 fun Tarjeta(modifier: Modifier = Modifier, contenido: @Composable ColumnScope.() -> Unit) {
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(16.dp),
         color = Blanco,
-        border = BorderStroke(1.dp, BordeGris),
+        shadowElevation = 3.dp,
+        border = BorderStroke(1.dp, BordeGris.copy(alpha = 0.6f)),
         modifier = modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(14.dp), content = contenido)
+        Column(modifier = Modifier.padding(16.dp), content = contenido)
     }
 }
 
@@ -250,8 +292,9 @@ fun AvatarUsuario(nombre: String, fotoUri: String?, tamano: Dp, modifier: Modifi
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(tamano)
+            .shadow(4.dp, CircleShape)
             .clip(CircleShape)
-            .background(VerdeAzulado)
+            .background(Brush.linearGradient(listOf(VerdeAzulado, VerdeClaro)))
     ) {
         Text(
             text = obtenerIniciales(nombre),
@@ -285,7 +328,11 @@ fun BarraInferior(rutaActual: String?, onNavegar: (String) -> Unit) {
         Rutas.ACERCA_DE to "Acerca de"
     )
 
-    Surface(color = Blanco, shadowElevation = 8.dp) {
+    Surface(
+        color = Blanco,
+        shadowElevation = 12.dp,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -298,19 +345,64 @@ fun BarraInferior(rutaActual: String?, onNavegar: (String) -> Unit) {
                     targetValue = if (estaSeleccionada) VerdeAzulado else TextoSecundario,
                     label = "colorPestana"
                 )
-                Text(
-                    text = titulo,
-                    color = colorTexto,
-                    fontSize = 13.sp,
-                    fontWeight = if (estaSeleccionada) FontWeight.Bold else FontWeight.Normal,
-                    textAlign = TextAlign.Center,
+                val anchoIndicador by animateDpAsState(
+                    targetValue = if (estaSeleccionada) 32.dp else 0.dp,
+                    label = "indicadorPestana"
+                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .weight(1f)
                         .clickable { onNavegar(ruta) }
-                        .padding(vertical = 18.dp)
-                )
+                        .padding(bottom = 14.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .height(4.dp)
+                            .width(anchoIndicador)
+                            .clip(RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
+                            .background(VerdeAzulado)
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text(
+                        text = titulo,
+                        color = colorTexto,
+                        fontSize = 13.sp,
+                        fontWeight = if (estaSeleccionada) FontWeight.Bold else FontWeight.Normal,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
+    }
+}
+
+/** Pantalla vacía amigable: logo atenuado, título y mensaje de ayuda. */
+@Composable
+fun EstadoVacio(titulo: String, mensaje: String, modifier: Modifier = Modifier) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 32.dp)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(88.dp)
+                .clip(CircleShape)
+                .background(Brush.linearGradient(listOf(AzulPetroleo, VerdeAzulado)))
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_rack),
+                contentDescription = null,
+                modifier = Modifier.size(52.dp)
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(text = titulo, color = TextoPrincipal, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(text = mensaje, color = TextoSecundario, fontSize = 13.sp, textAlign = TextAlign.Center)
     }
 }
 

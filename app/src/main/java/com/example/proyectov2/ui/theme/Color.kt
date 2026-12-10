@@ -17,3 +17,7 @@ val VerdeFondo = Color(0xFFDDF3E4)
 val VerdeTexto = Color(0xFF1E7A3C)
 val RojoFondo = Color(0xFFFADBD8)
 val RojoTexto = Color(0xFFB42318)
+
+// Colores añadidos en la mejora gráfica (Evaluación Final Transversal)
+val VerdeClaro = Color(0xFF14909F)
+val AzulProfundo = Color(0xFF072B35)
