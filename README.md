@@ -1,5 +1,4 @@
 # Rack - Pro
-
 Aplicación Android para el **levantamiento digital de racks en Data Centers**, desarrollada para el caso **CMC360 SpA** (proyecto académico DSY1105).
 
 Un **Inspector** registra levantamientos de racks en terreno (foto de evidencia, componentes del catálogo y fecha) y un **Supervisor** los revisa, valida cada componente y aprueba el levantamiento. Los datos se guardan en una **API REST propia** (Node.js + PostgreSQL) y la app mantiene una copia local en Room para mostrarlos sin esperar la red.
