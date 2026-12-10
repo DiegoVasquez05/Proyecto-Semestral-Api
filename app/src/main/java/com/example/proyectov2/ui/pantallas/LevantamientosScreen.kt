@@ -6,14 +6,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -45,6 +49,7 @@ import com.example.proyectov2.notificaciones.SolicitarPermisoNotificaciones
 import com.example.proyectov2.ui.componentes.BotonPrincipal
 import com.example.proyectov2.ui.componentes.CampoFormulario
 import com.example.proyectov2.ui.componentes.Encabezado
+import com.example.proyectov2.ui.componentes.EstadoVacio
 import com.example.proyectov2.ui.componentes.EtiquetaEstado
 import com.example.proyectov2.ui.componentes.TextoInformativo
 import com.example.proyectov2.ui.theme.AzulPetroleo
@@ -52,7 +57,9 @@ import com.example.proyectov2.ui.theme.Blanco
 import com.example.proyectov2.ui.theme.BordeGris
 import com.example.proyectov2.ui.theme.FondoGris
 import com.example.proyectov2.ui.theme.TextoPrincipal
+import com.example.proyectov2.ui.theme.AmarilloTexto
 import com.example.proyectov2.ui.theme.TextoSecundario
+import com.example.proyectov2.ui.theme.VerdeTexto
 import com.example.proyectov2.ui.theme.VerdeAzulado
 import com.example.proyectov2.utilidades.Fechas
 import com.example.proyectov2.utilidades.Validaciones
@@ -154,15 +161,15 @@ private fun ListaLevantamientos(
     ) {
         if (levantamientos.isEmpty()) {
             item {
-                Column(modifier = Modifier.padding(top = 40.dp)) {
-                    TextoInformativo(
-                        texto = if (sincronizando) {
-                            "Cargando levantamientos desde el servidor..."
-                        } else {
-                            "No hay levantamientos para mostrar. Desliza hacia abajo para actualizar."
-                        }
-                    )
-                }
+                EstadoVacio(
+                    titulo = if (sincronizando) "Cargando..." else "Sin levantamientos",
+                    mensaje = if (sincronizando) {
+                        "Descargando levantamientos desde el servidor"
+                    } else {
+                        "No hay levantamientos para mostrar. Desliza hacia abajo para actualizar."
+                    },
+                    modifier = Modifier.padding(top = 24.dp)
+                )
             }
         }
         items(levantamientos, key = { levantamiento -> levantamiento.id }) { levantamiento ->
@@ -206,32 +213,48 @@ private fun TarjetaLevantamiento(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colorFranja = if (levantamiento.estado == Estados.APROBADO) VerdeTexto else AmarilloTexto
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(16.dp),
         color = Blanco,
-        border = BorderStroke(1.dp, BordeGris),
+        shadowElevation = 3.dp,
+        border = BorderStroke(1.dp, BordeGris.copy(alpha = 0.6f)),
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable { onClick() }
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "Rack ${levantamiento.codigoRack} · ${levantamiento.dataCenter}",
-                    color = TextoPrincipal,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    modifier = Modifier.weight(1f)
-                )
-                EtiquetaEstado(estado = levantamiento.estado)
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = "${levantamiento.sala} · ${levantamiento.fecha}",
-                color = TextoSecundario,
-                fontSize = 12.sp
+        Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+            Box(
+                modifier = Modifier
+                    .width(6.dp)
+                    .fillMaxHeight()
+                    .background(colorFranja)
             )
+            Column(modifier = Modifier.padding(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "Rack ${levantamiento.codigoRack}",
+                        color = TextoPrincipal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    EtiquetaEstado(estado = levantamiento.estado)
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = levantamiento.dataCenter,
+                    color = TextoPrincipal,
+                    fontSize = 13.sp
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "${levantamiento.sala} · ${levantamiento.fecha}",
+                    color = TextoSecundario,
+                    fontSize = 12.sp
+                )
+            }
         }
     }
 }
